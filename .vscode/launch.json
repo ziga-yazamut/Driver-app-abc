@@ -2,6 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
+
       // Starts netlify dev first if it is not already running (tools/netlify-dev-ensure.mjs).
       // The browser opens the same path on :8887 ("starting..." page), which redirects to :8888 once netlify dev answers.
       // To open another page, change only the path after the port, e.g. http://localhost:8887/office
