@@ -61,8 +61,9 @@ test('driver: rules gate, delivery with a check, saved in the main system with p
   await page.click('[data-add="check"]');
   await expect(page.locator('#next')).toBeDisabled();
   await page.setInputFiles('#lp-0', PHOTO);
-  await expect(page.locator('.pl-ph img')).toHaveCount(1);   // the photo is processed before typing on
-  for (const [f, v] of [['checkNum', '1000001'], ['bank', '10'], ['branch', '647'], ['account', '01234567'], ['holder', 'Kirur']]) await page.fill(`[data-l="0"][data-f="${f}"]`, v);
+  await expect(page.locator('.pl-ph img')).toHaveCount(1);
+  await expect(page.locator('[data-locr="0"]')).toHaveText('Retry OCR', { timeout: 10000 });
+  for (const [f, v] of [['checkNum', '1000001'], ['bank', '10'], ['branch', '647'], ['account', '01234567'], ['holder', 'Kirur'], ['holderId', ''], ['dueDate', '']]) await page.fill(`[data-l="0"][data-f="${f}"]`, v);
   await expect(page.locator('#next')).toBeDisabled();
   await page.fill('[data-l="0"][data-f="dueDate"]', '2026-12-01');
   await expect(page.locator('#next')).toBeEnabled();
@@ -87,6 +88,102 @@ test('driver: rules gate, delivery with a check, saved in the main system with p
   await expect(page.locator('.tiles img')).toHaveCount(4);   // package, signature, check, returns
   await expect(page.locator('.info')).toContainText('Danny');
   expect(errors).toEqual([]);
+});
+
+test('driver: a link created before 06-Dec-2026 with its two old-page rules confirmed opens as accepted', async ({ page, request }) => {
+  const r = await request.post('/test/new-list', { data: { person: 'Moshe', preChecks: [true, true, false], created: '2026-12-05T23:30:00+02:00' } });
+  const guid = (await r.json()).guid;
+  await page.goto('/d/' + guid);
+  await expect(page.locator('.stop')).toHaveCount(4);
+  await expect(page.locator('#accept')).toHaveCount(0);
+});
+
+test('driver: an old link with only one rule confirmed shows cash ticked and asks for the other', async ({ page, request }) => {
+  const r = await request.post('/test/new-list', { data: { person: 'Moshe', preChecks: [true, false, false], created: '2026-11-01T08:00:00+02:00' } });
+  const guid = (await r.json()).guid;
+  await page.goto('/d/' + guid);
+  await page.click('[data-lang="en"]');
+  await expect(page.locator('#rule-0')).toBeChecked();
+  await expect(page.locator('#rule-1')).toBeChecked();
+  await expect(page.locator('#rule-2')).not.toBeChecked();
+  await expect(page.locator('#accept')).toBeDisabled();
+});
+
+test('driver: a link created from 06-Dec-2026 with two rules confirmed shows them ticked; cash is still needed', async ({ page, request }) => {
+  const r = await request.post('/test/new-list', { data: { person: 'Moshe', preChecks: [true, true, false], created: '2026-12-06T00:30:00+02:00' } });
+  const guid = (await r.json()).guid;
+  await page.goto('/d/' + guid);
+  await page.click('[data-lang="en"]');
+  await expect(page.locator('#rule-0')).toBeChecked();
+  await expect(page.locator('#rule-1')).not.toBeChecked();
+  await expect(page.locator('#rule-2')).toBeChecked();
+  await expect(page.locator('#accept')).toBeDisabled();
+  await page.check('#rule-1');
+  await page.click('#accept');
+  await expect(page.locator('.stop')).toHaveCount(4);
+  await expect.poll(async () => (await main(request, guid)).preChecks).toEqual([true, true, true]);
+});
+
+test('driver: attaching a cheque photo runs Cheque OCR and fills the fields; the button is busy while it reads', async ({ page, request }) => {
+  const guid = await newList(request);
+  await start(page, guid);
+  await step1(page, 0, 'Danny');
+  await page.click('[data-add="check"]');
+  await page.fill('[data-l="0"][data-f="amount"]', '');
+  await page.setInputFiles('#lp-0', PHOTO);
+  const ocr = page.locator('[data-locr="0"]');
+  await expect(ocr).toBeDisabled();
+  await expect(ocr).toHaveText('Reading…');
+  await expect(ocr.locator('.spin')).toBeVisible();
+  await expect(ocr).toBeEnabled({ timeout: 10000 });
+  await expect(ocr).toHaveText('Retry OCR');
+  await expect(ocr.locator('svg')).toBeVisible();
+  await expect(ocr.locator('.spin')).toHaveCount(0);
+  await expect(page.locator('.pline .pl-ph')).not.toContainText('Photographed');
+  const field = f => page.locator(`[data-l="0"][data-f="${f}"]`);
+  for (const [f, v] of [['checkNum', '7654321'], ['bank', '12'], ['branch', '600'], ['account', '998877'], ['holder', 'Or Mobile'], ['holderId', '515000000'], ['dueDate', '2026-12-20'], ['amount', '1250']])
+    await expect(field(f)).toHaveValue(v);
+  await expect(page.locator('#next')).toBeEnabled();
+  await field('checkNum').fill('111');
+  await ocr.click();
+  await expect(ocr).toBeDisabled();
+  await expect(field('checkNum')).toHaveValue('7654321', { timeout: 10000 });
+});
+
+test('driver: removing a cheque photo resets the cheque, also while OCR is still reading', async ({ page, request }) => {
+  const guid = await newList(request);
+  await start(page, guid);
+  await step1(page, 1, 'Ronit'); // 890 to collect
+  await page.click('[data-add="check"]');
+  const field = f => page.locator(`[data-l="0"][data-f="${f}"]`);
+  const ocr = page.locator('[data-locr="0"]');
+  await page.setInputFiles('#lp-0', PHOTO);
+  await expect(ocr).toBeEnabled({ timeout: 10000 });
+  await expect(field('checkNum')).toHaveValue('7654321');
+  await expect(field('amount')).toHaveValue('1250');
+  await page.click('[data-lrm="0"]');
+  for (const f of ['checkNum', 'bank', 'branch', 'account', 'holder', 'holderId', 'dueDate']) await expect(field(f)).toHaveValue('');
+  await expect(field('amount')).toHaveValue('890');
+  await expect(page.locator('#lp-0')).toHaveCount(1);
+  await page.setInputFiles('#lp-0', PHOTO);
+  await expect(ocr).toBeDisabled();
+  await page.click('[data-lrm="0"]');
+  await page.waitForTimeout(1200);
+  await expect(field('checkNum')).toHaveValue('');
+  await expect(field('amount')).toHaveValue('890');
+});
+
+test('driver: a cash photo removed keeps the cash line as it was', async ({ page, request }) => {
+  const guid = await newList(request);
+  await start(page, guid);
+  await step1(page, 1, 'Ronit');
+  await page.click('[data-add="cash"]');
+  await page.setInputFiles('#lp-0', PHOTO);
+  await expect(page.locator('.pl-ph img')).toHaveCount(1);
+  await page.fill('[data-l="0"][data-f="amount"]', '500');
+  await page.click('[data-lrm="0"]');
+  await expect(page.locator('[data-l="0"][data-f="amount"]')).toHaveValue('500');
+  await expect(page.locator('[data-locr="0"]')).toHaveCount(0);
 });
 
 test('driver: paying less needs a reason', async ({ page, request }) => {

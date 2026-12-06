@@ -74,7 +74,10 @@ test('reads back what the main system saved (GetModel Results)', async () => {
       { PaymentID: 78, MethodType: 'CHECK', Total: 1, Comment: '[Driver app, delivery 812] Account 9, Holder ID 7', Approved: false }] },
     { DeliveryGUIDId: 813, Completed: false, Payments: [] }] }));
   const list = await getMainList(GUID);
-  assert.deepEqual(list.preChecks, [true, true, false]);
+  assert.deepEqual(list.rules, [true, true, true], 'created before 06-Dec-2026: cash counts as confirmed');
+  fakeFetch(() => res({ ...MODEL, PreCheck1: true, PreCheck2: true, PreCheck3: false,
+    Tasks: [{ ...MODEL.Tasks[0], CreationDate: `/Date(${Date.parse('2026-12-06T00:30:00+02:00')})/` }] }));
+  assert.deepEqual((await getMainList(GUID)).rules, [true, false, true], 'newer: checks = PreCheck1, cash = PreCheck3, packages = PreCheck2');
   assert.equal(list.dayClosed, true);
   assert.deepEqual(Object.keys(list.saved), ['812'], 'a delivery with nothing saved is left out');
   const s = list.saved[812];

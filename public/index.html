@@ -94,7 +94,8 @@ const S={
  full:{en:"Paid in full",he:"הסכום מלא"}, short:{en:"{0} missing",he:"חסר {0}"}, over:{en:"{0} extra",he:"עודף {0}"},
  dupHere:{en:"Check {0} is already on this delivery.",he:"שיק {0} כבר רשום במסירה הזו."},
  dupOther:{en:"Check {0} was already taken today at {1}.",he:"שיק {0} כבר נלקח היום אצל {1}."},
- remove:{en:"Remove",he:"הסר"}, photographed:{en:"Photographed",he:"צולם"}, savedPhoto:{en:"Saved",he:"שמור"}, stillSending:{en:"Still sending this delivery. Try again in a moment.",he:"המסירה עדיין נשלחת. נסו שוב בעוד רגע."},
+ remove:{en:"Remove",he:"הסר"}, photographed:{en:"Photographed",he:"צולם"}, savedPhoto:{en:"Saved",he:"שמור"}, ocr:{en:"Retry OCR",he:"זיהוי מחדש"}, ocrBusy:{en:"Reading…",he:"קורא…"},
+ ocrFail:{en:"Couldn't read the cheque. Fill in the details.",he:"לא הצלחנו לקרוא את השיק. מלאו את הפרטים."}, stillSending:{en:"Still sending this delivery. Try again in a moment.",he:"המסירה עדיין נשלחת. נסו שוב בעוד רגע."},
  savedSig:{en:"Saved signature. Sign below only to replace it.",he:"חתימה שמורה. חתמו למטה רק כדי להחליף אותה."}, photoOf:{en:"Photograph the {0}",he:"צלם {0}"},
  fCheckNum:{en:"Check no.",he:"מס' שיק"}, fBank:{en:"Bank",he:"בנק"}, fBranch:{en:"Branch",he:"סניף"}, fAccount:{en:"Account",he:"חשבון"}, fDrawer:{en:"Account holder (optional)",he:"בעל החשבון (לא חובה)"}, fDrawerId:{en:"ID / company no. (optional)",he:"ת.ז / ח.פ (לא חובה)"},
  dueDate:{en:"Due date",he:"תאריך פירעון"},
@@ -181,6 +182,7 @@ async function load(){
   let local=null;try{local=JSON.parse(localStorage.getItem("order:"+guid)||"null")}catch(e){}
   order=[...((local||saved).filter(id=>ids.includes(id))),...ids.filter(id=>!(local||saved).includes(id))];
   accepted=!!(L.day&&L.day.accepted_at)||localStorage.getItem("accepted:"+guid)==="1";
+  if(!accepted&&L.day&&Array.isArray(L.day.rules))checksOk=checksOk.map((c,i)=>c||!!L.day.rules[i]);
   closedAt=L.day&&L.day.closed_at||null;
   if(open&&byId(open)&&!isDone(byId(open)))renderStop();else{open=null;renderList()}
   flush();
@@ -294,10 +296,24 @@ function lineWarns(d,l,i){const w=[];if(l.type==="check"&&l.checkNum){
 // One photo of each kind per delivery: a new one replaces it. A photo the main system already has shows until it's replaced.
 function photoBtn(id,label,key){const saved=!draft[key].length&&draft.saved[key];
   return `<div class="bigfile"><label for="${id}" class="bigbtn">${label}</label><input id="${id}" data-file="${key}" type="file" accept="image/*" capture="environment"></div><div class="thumbs">${draft[key].map((s,i)=>`<span class="th"><img src="${s}" alt=""><button class="thx" data-rm="${key}:${i}" aria-label="${t("remove")}">×</button></span>`).join("")}${saved?`<span class="th"><img src="${esc(saved)}" alt=""><span class="sub">${t("savedPhoto")}</span></span>`:""}</div>`}
+const ocrBusy=new WeakSet();
+const CHECK_FIELDS=["checkNum","bank","branch","account","holder","holderId","dueDate"];
+async function ocrCheque(d,l){if(!l||!l.photo||ocrBusy.has(l))return;const dr=draft,photo=l.photo;ocrBusy.add(l);if(open===d.id)keepScroll(renderStop);
+  try{const r=await api("/api/ocr",{guid,id:d.id,data:await fitImage(photo)});
+    if(l.photo===photo){
+      for(const k of CHECK_FIELDS)if(r[k])l[k]=r[k];
+      if(r.amount>0){l.amount=r.amount;if(paidSum(dr.lines)===d.due)dr.diffReason=null}
+      kv.put("drafts",d.id,dr).catch(()=>{})}}
+  catch(e){if(l.photo===photo)toast(isNet(e)?t("needsSignal"):t("ocrFail"),true)}
+  finally{ocrBusy.delete(l);if(open===d.id&&draft===dr&&dr.lines.includes(l))keepScroll(renderStop);
+    if(l.photo&&l.photo!==photo&&dr.lines.includes(l))ocrCheque(d,l)}}
+const MAGNIFIER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
+function ocrButton(l,i){const busy=ocrBusy.has(l);
+  return `<button type="button" class="ocrbtn" data-locr="${i}" ${busy?`disabled aria-busy="true"`:""}>${busy?`<span class="spin" aria-hidden="true"></span>`:MAGNIFIER}<span>${busy?t("ocrBusy"):t("ocr")}</span></button>`}
 function lineCard(d,l,i){const need=l.type!=="credit";
   const f=(k,lb,type="text",mode="numeric")=>`<label class="fld">${t(lb)}<input type="${type}" ${type==="text"?`inputmode="${mode}"`:""} data-l="${i}" data-f="${k}" value="${esc(l[k]||"")}"></label>`;
   return `<div class="pline ${lineOk(l)?"ok":""}"><div class="pl-h"><b>${payLabel(l.type)}</b><label class="pl-amt">₪<input type="number" inputmode="decimal" data-l="${i}" data-f="amount" value="${l.amount}"></label><button class="small" data-del="${i}">${t("remove")}</button></div>
-    ${need?(l.photo||l.savedPhoto?`<div class="pl-ph"><img src="${esc(l.photo||l.savedPhoto)}" alt=""><span class="sub">${l.photo?t("photographed"):t("savedPhoto")}</span><button class="small" data-lrm="${i}">${t("remove")}</button></div>`
+    ${need?(l.photo||l.savedPhoto?`<div class="pl-ph"><img src="${esc(l.photo||l.savedPhoto)}" alt="">${l.type==="check"&&l.photo?ocrButton(l,i):`<span class="sub">${l.photo?t("photographed"):t("savedPhoto")}</span>`}<button class="small push" data-lrm="${i}">${t("remove")}</button></div>`
       :`<div class="bigfile"><label for="lp-${i}" class="bigbtn" style="padding:14px">${t("photoOf",payLabel(l.type))}</label><input id="lp-${i}" data-lphoto="${i}" type="file" accept="image/*" capture="environment"></div>`):""}
     ${l.type==="check"?`<div class="grid2">${f("checkNum","fCheckNum")}${f("bank","fBank")}${f("branch","fBranch")}${f("account","fAccount")}${f("holder","fDrawer","text","text")}${f("holderId","fDrawerId")}</div>${f("dueDate","dueDate","date")}`:""}
     <div class="warn" id="lw-${i}">${lineWarns(d,l,i)}</div></div>`}
@@ -344,8 +360,11 @@ function renderStop(){const d=byId(open);const steps=wizSteps(d);if(draft.step>=
   if(k==="pay"){
     phone.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const rem=Math.max(0,d.due-paidSum(draft.lines));draft.lines.push({type:b.dataset.add,amount:rem,photo:null});saveDraft();renderStop()});
     phone.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{draft.lines.splice(+b.dataset.del,1);saveDraft();renderStop()});
-    phone.querySelectorAll("[data-lrm]").forEach(b=>b.onclick=()=>{const l=draft.lines[+b.dataset.lrm];if(l.photo)l.photo=null;else l.savedPhoto=null;saveDraft();keepScroll(renderStop)});
-    phone.querySelectorAll("[data-lphoto]").forEach(inp=>inp.onchange=async()=>{if(!inp.files[0])return;draft.lines[+inp.dataset.lphoto].photo=await shrink(inp.files[0]);saveDraft();keepScroll(renderStop)});
+    phone.querySelectorAll("[data-lrm]").forEach(b=>b.onclick=()=>{const l=draft.lines[+b.dataset.lrm];if(l.photo)l.photo=null;else l.savedPhoto=null;
+      if(l.type==="check"){for(const k of CHECK_FIELDS)l[k]="";l.amount=Math.max(0,d.due-paidSum(draft.lines.filter(o=>o!==l)));if(paidSum(draft.lines)===d.due)draft.diffReason=null}
+      saveDraft();keepScroll(renderStop)});
+    phone.querySelectorAll("[data-lphoto]").forEach(inp=>inp.onchange=async()=>{if(!inp.files[0])return;const l=draft.lines[+inp.dataset.lphoto];l.photo=await shrink(inp.files[0]);saveDraft();keepScroll(renderStop);if(l.type==="check")ocrCheque(d,l)});
+    phone.querySelectorAll("[data-locr]").forEach(b=>b.onclick=()=>ocrCheque(d,draft.lines[+b.dataset.locr]));
     phone.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{draft.diffReason=b.dataset.diff;saveDraft();keepScroll(renderStop)});
     phone.querySelectorAll("[data-l]").forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.l,f=inp.dataset.f;draft.lines[i][f]=f==="amount"?(inp.value===""?"":+inp.value):inp.value.trim();
       if(f==="amount"&&paidSum(draft.lines)===d.due)draft.diffReason=null;saveDraft();

@@ -29,12 +29,11 @@ export default handle(async req => {
   const list = await getList(guid);
   if (!list) return json({ error: 'not_found' }, 404);
   if (list.master) return json({ master: true, people: list.people.map(p => ({ person: p.person, guid: p.guid, count: p.tasks.length })) });
-  const { preChecks, dayClosed, saved, ...rest } = list;
+  const { rules, dayClosed, saved, ...rest } = list;
   const done = new Set(list.tasks.filter(t => t.completed).map(t => t.id));
   return json({
     ...rest,
-    // The app only checks that accepted_at / closed_at are set; the main system keeps no time for them
-    day: { accepted_at: preChecks.every(Boolean) ? 'main' : null, order: [], closed_at: dayClosed ? 'main' : null },
+    day: { accepted_at: rules.every(Boolean) ? 'main' : null, rules, order: [], closed_at: dayClosed ? 'main' : null },
     results: Object.fromEntries(Object.entries(saved).filter(([id]) => done.has(+id)).map(([id, s]) => [id, summary(s)])),
     saved: Object.fromEntries(Object.entries(saved).map(([id, s]) => [id, forDraft(s)])),
     source: list.from,

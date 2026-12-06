@@ -1,9 +1,9 @@
 // Local stand-in for Netlify and the main system (abcmobile), for the tests and for trying the app with no account.
 // Serves public/ with the netlify.toml redirects, runs netlify/functions/* on /api/*, and fakes the main system's
 // driver-link endpoints on /main (GetModel, FinalizeDelivery, SetCompleted, ReopenDelivery, SetPreCheck, SetPositions,
-// ConfirmPackage, NotifyOffice) and its photos (/main/Data/Signatures/...), kept in memory.
+// ConfirmPackage, NotifyOffice, OCRCheque with a fixed answer) and its photos (/main/Data/Signatures/...), kept in memory.
 // Usage: node test/devserver.mjs [port]   then POST /test/new-list for a driver link, and open /d/<GUID>
-// Test helpers: POST /test/new-list {person}  -> {guid}: a fresh list with 4 sample deliveries
+// Test helpers: POST /test/new-list {person, preChecks, created}  -> {guid}: a fresh list with 4 sample deliveries
 //               GET  /test/main?guid=<GUID>   -> what the fake main system holds for that list (to check what was saved)
 import http from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
@@ -30,15 +30,15 @@ const SAMPLE = [
 ];
 const msDate = d => `/Date(${new Date(d).getTime()})/`;
 
-function newList(person = 'Moshe', guid = crypto.randomUUID()) {
+function newList(person = 'Moshe', guid = crypto.randomUUID(), preChecks = [false, false, false], created = Date.parse('2026-12-08T08:00:00+02:00')) {
   const ids = SAMPLE.map(([company, city, address, total, terms, boxes], i) => {
     const id = nextId++;
     deliveries.set(id, { DeliveryGUIDId: id, GUID: guid, Company: company, City: city, Address: address, PhoneNumber: '050-000000' + i,
       Total: total, Paid: 0, PaymentTerms: terms, TotalPackages: boxes, Completed: false, Position: i, Confirmed: false,
-      DeliveryPerson: person, DeliveryComment: '', CreationDate: msDate('2026-10-27T08:00:00Z'), TASId: id, IsFirstOrder: false, VATNumber: '' });
+      DeliveryPerson: person, DeliveryComment: '', CreationDate: msDate(created), TASId: id, IsFirstOrder: false, VATNumber: '' });
     return id;
   });
-  lists.set(guid, { person, preChecks: [false, false, false], dayClosed: false, ids });
+  lists.set(guid, { person, preChecks: [...preChecks], dayClosed: false, ids });
   return guid;
 }
 const MAIN_GUID = newList('Main driver', 'aaaaaaaa-1111-4222-8333-bbbbbbbbbbbb');
@@ -103,7 +103,10 @@ function finalizeDelivery(m) {
   return { Status: 200, Payments: sent.length };
 }
 
-function mainSystem(req, res, url, body) {
+export const OCR_RESULT = { methodType: 'CHECK', checkNumber: '7654321', checkBank: '12', checkBranch: '600', checkAccount: '998877',
+  checkHolder: 'Or Mobile', checkHolderId: '515000000', checkDate: '2026-12-20', amount: 1250 };
+
+async function mainSystem(req, res, url, body, raw) {
   const send = (data, code = 200) => { res.writeHead(code, { 'Content-Type': typeof data === 'string' ? 'text/plain' : 'application/json' }); res.end(typeof data === 'string' ? data : JSON.stringify(data)); };
   const p = url.pathname.replace(/^\/main/, '').replace(/\/+$/, '');
   let m;
@@ -120,6 +123,14 @@ function mainSystem(req, res, url, body) {
   if (req.method !== 'POST') return send('not found', 404);
   const task = id => deliveries.get(id);
   switch (p) {
+    case '/DeliveryList/OCRCheque': {
+      const form = raw.toString('latin1');
+      const id = +(/name="id"\r\n\r\n(\d+)/.exec(form) || [])[1];
+      if (!/name="file"; filename=/.test(form)) return send({ Status: 400, Message: 'Cheque image is missing' });
+      if (!task(id)) return send({ Status: 404, Message: 'Task Not Found' });
+      await new Promise(r => setTimeout(r, 400));
+      return send(OCR_RESULT);
+    }
     case '/DeliveryList/FinalizeDelivery': return send(finalizeDelivery(body));
     case '/DeliveryList/SetCompleted': { const t = task(body.id); if (!t) return send('Task Not Found'); t.Completed = !!body.completed; return send('OK'); }
     case '/DeliveryList/ConfirmPackage': { const t = task(body.DeliveryGUIDId); if (!t) return send('Not Found'); t.Confirmed = true; return send('OK'); }
@@ -145,9 +156,10 @@ const server = http.createServer(async (req, res) => {
   const raw = Buffer.concat(chunks);
   const body = () => { try { return JSON.parse(raw.toString() || '{}'); } catch { return {}; } };
   try {
-    if (url.pathname.startsWith('/main/')) return mainSystem(req, res, url, body());
+    if (url.pathname.startsWith('/main/')) return await mainSystem(req, res, url, body(), raw);
     if (url.pathname === '/test/new-list' && req.method === 'POST') {
-      res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ guid: newList(body().person) }));
+      const b = body();
+      res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ guid: newList(b.person, undefined, b.preChecks, b.created ? Date.parse(b.created) : undefined) }));
     }
     if (url.pathname === '/test/main') {
       const guid = url.searchParams.get('guid'), l = lists.get(guid);

@@ -4,7 +4,7 @@
 //   close            "Close the day"                               -> NotifyOffice (DayClosed, WhatsApp to the office)
 // The app lets the driver close the day only when every delivery is done.
 import { json, handle } from '../lib/http.mjs';
-import { setPreCheck, setPositions, notifyOffice } from '../lib/abc.mjs';
+import { setPreCheck, setPositions, notifyOffice, RULE_PRECHECKS } from '../lib/abc.mjs';
 import { getList } from '../lib/source.mjs';
 import { validGuid } from '../lib/driver.mjs';
 
@@ -17,7 +17,7 @@ export default handle(async req => {
 
   let main;
   if (action === 'accept') {
-    for (const n of [1, 2, 3]) { main = await setPreCheck(guid, n, true); if (!main.ok) break; }
+    for (const n of RULE_PRECHECKS) { main = await setPreCheck(guid, n, true); if (!main.ok) break; }
   } else if (action === 'order') {
     const known = new Set(list.tasks.map(t => t.id));
     if (!Array.isArray(ids) || !ids.every(id => known.has(id))) return json({ error: 'bad_request' }, 400);

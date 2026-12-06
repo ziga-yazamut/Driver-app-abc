@@ -88,12 +88,20 @@ export function mapResult(r) {
 // Something was saved for it (a delivery that was never finished has an empty row)
 const hasResult = r => !!(r.DeliveryTime || r.FailedDelivery || r.RecipientSignatureFile || (r.Payments || []).length);
 
+// The app's rules in order (checks, cash, packages) -> the main system's PreCheck numbers.
+// The old driver page already uses PreCheck1 for checks and PreCheck2 for packages, so cash is PreCheck3.
+export const RULE_PRECHECKS = [1, 3, 2];
+// Links created before the cash rule existed count it as confirmed, so lists already accepted on the old page open as accepted
+export const CASH_RULE_SINCE = Date.parse('2026-12-06T00:00:00+02:00');
+
 function mapList(m, guid) {
   const tasks = (m.Tasks || []).map(mapTask);
+  const created = Math.min(...tasks.map(t => Date.parse(t.created)).filter(Number.isFinite));
+  const rules = RULE_PRECHECKS.map(n => !!m['PreCheck' + n]);
+  if (created < CASH_RULE_SINCE) rules[1] = true;
   // ListDate is in the server's local format; the first delivery's creation date is unambiguous
   return { guid: m.GUID || guid, person: m.DeliveryPerson || '', date: tasks[0]?.created?.slice(0, 10) || m.ListDate || '', tasks,
-    // The three start-of-day confirmations, set by SetPreCheck (1 = checks, 2 = packages, 3 = the third rule)
-    preChecks: [!!m.PreCheck1, !!m.PreCheck2, !!m.PreCheck3],
+    rules,
     dayClosed: !!m.DayClosed,
     saved: Object.fromEntries((m.Results || []).filter(hasResult).map(r => [r.DeliveryGUIDId, mapResult(r)])) };
 }
@@ -167,3 +175,31 @@ export const confirmPackage = id => post('/DeliveryList/ConfirmPackage/', { Deli
 export const setPositions = (guid, ids) => post('/DeliveryList/SetPositions/', { GUID: guid, Positions: ids.map((id, i) => ({ DeliveryGUIDId: id, Position: i })) });
 export const setPreCheck = (guid, number, state) => post('/DeliveryList/SetPreCheck/', { guid, number, state });
 export const notifyOffice = guid => post('/DeliveryList/NotifyOffice/', { GUID: guid });
+
+export async function ocrCheque(id, imageB64, mediaType = 'image/jpeg') {
+  const form = new FormData();
+  form.append('id', String(id));
+  form.append('file', new Blob([Buffer.from(imageB64, 'base64')], { type: mediaType }), mediaType === 'image/png' ? 'cheque.png' : 'cheque.jpg');
+  let res;
+  try {
+    res = await fetch(`${base()}/DeliveryList/OCRCheque/`, { method: 'POST', body: form });
+  } catch (e) {
+    return { ok: false, status: 0, text: `main system unreachable: ${e.message}` };
+  }
+  const text = await res.text().catch(() => '');
+  let data = null;
+  try { data = JSON.parse(text); } catch {}
+  if (!res.ok || !data || data.Status >= 400) {
+    const title = /<title>([\s\S]*?)<\/title>/i.exec(text);
+    return { ok: false, status: res.status, text: (data?.Message || (title ? title[1].replace(/\s+/g, ' ').trim() : text)).slice(0, 300) };
+  }
+  const s = v => (v == null ? '' : String(v).trim());
+  return {
+    ok: true,
+    cheque: {
+      checkNum: s(data.checkNumber), bank: s(data.checkBank), branch: s(data.checkBranch), account: s(data.checkAccount),
+      holder: s(data.checkHolder), holderId: s(data.checkHolderId), dueDate: /^\d{4}-\d{2}-\d{2}$/.test(s(data.checkDate)) ? s(data.checkDate) : '',
+      amount: Number(data.amount) > 0 ? Math.round(Number(data.amount) * 100) / 100 : 0,
+    },
+  };
+}
