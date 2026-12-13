@@ -146,7 +146,7 @@ async function post(path, body) {
 export const METHOD_TYPES = { check: 'CHECK', cash: 'CASH', credit: 'CC' };
 
 // One finished delivery. Photos are bare base64 (no "data:" prefix); a photo not sent keeps the one already saved.
-// Delivered: signatureB64 is required. Failed: failedReason is required, nothing else is needed.
+// Delivered: no signature since 13-Dec-2026 (the main system must accept an empty imageData). Failed: failedReason is required, nothing else is needed.
 // payments: [{id (PaymentID when already saved), type: check|cash|credit, amount, checkNum, bank, branch, account, holder,
 //             holderId, dueDate, photoB64}]
 export const finalizeDelivery = ({ id, name, signatureB64, packageB64, receiptB64, amountPaid, failed, failedReason, boxes, diffReason, payments, rmaB64, rmaNote }) =>

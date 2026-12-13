@@ -65,11 +65,10 @@ const S={
  stillOpen:{en:"This is the current state. {0} deliveries are still open; the day closes when they're all done.",he:"זה מצב נכון לעכשיו. נשארו {0} נקודות פתוחות, והיום ייסגר כשכולן יסתיימו."},
  waitSend:{en:"{0} deliveries are still waiting to send. Close the day when there's signal.",he:"{0} מסירות עדיין ממתינות לשליחה. אפשר לסגור את היום כשתהיה קליטה."},
  closeDay:{en:"Close the day",he:"סגירת יום"}, dayClosed:{en:"Day closed",he:"היום נסגר"},
- stepBox:{en:"Delivery + signature",he:"מסירה וחתימה"}, stepPay:{en:"Payment",he:"תשלום"}, stepRma:{en:"Returns",he:"חזרות"},
+ stepBox:{en:"Delivery",he:"מסירה"}, stepPay:{en:"Payment",he:"תשלום"}, stepRma:{en:"Returns",he:"חזרות"},
  howManyBoxes:{en:"How many boxes were delivered?",he:"כמה ארגזים נמסרו?"},
  less:{en:"Less",he:"פחות"}, more:{en:"More",he:"יותר"},
- photoDelivery:{en:"Photograph the package",he:"צלם את החבילה"}, receiptQ:{en:"Receipt photo (optional)",he:"צילום קבלה (לא חובה)"}, photoReceipt:{en:"Photograph the receipt",he:"צלם קבלה"},
- custSign:{en:"Customer signature",he:"חתימת הלקוח"}, signer:{en:"Receiver name",he:"שם המקבל"}, clearSig:{en:"Clear",he:"נקה חתימה"},
+ photoDelivery:{en:"Photograph the package",he:"צלם את החבילה"},
  notReceived:{en:"Customer did not take the delivery",he:"הלקוח לא קיבל את המסירה"},
  reasons:{en:{absent:"Customer not there",refused:"Customer refused",address:"Wrong address",damaged:"Damaged goods"},he:{absent:"הלקוח לא נמצא",refused:"הלקוח סירב",address:"כתובת שגויה",damaged:"סחורה פגומה"}},
  payments:{en:"Payments",he:"תשלומים"}, howPaid:{en:"How did the customer pay?",he:"איך הלקוח שילם?"},
@@ -89,26 +88,30 @@ const S={
  box0:{en:"0 boxes is not a delivery. If the customer didn't take it, tap below.",he:"0 ארגזים זו לא מסירה. אם הלקוח לא קיבל, לחץ למטה."},
  boxShort:{en:"{0} boxes short. The delivery will be marked partial.",he:"חסרים {0} ארגזים. המסירה תסומן כחלקית."},
  boxExtra:{en:"{0} boxes extra. The delivery will be marked partial.",he:"עודף של {0} ארגזים. המסירה תסומן כחלקית."},
- paysLess:{en:"Customer pays less? Why:",he:"הלקוח משלם פחות? למה:"}, paysMore:{en:"Customer pays more? Why:",he:"הלקוח משלם יותר? למה:"},
+ paysLess:{en:"Customer pays less? Why:",he:"הלקוח משלם פחות? למה:"},
  diffs:{en:{later:"Will pay the rest later",discount:"Approved discount",dispute:"Disputes the goods",debt:"Previous balance",order:"Order mistake"},he:{later:"ישלים בהמשך",discount:"הנחה מאושרת",dispute:"מחלוקת על הסחורה",debt:"יתרה קודמת",order:"טעות בהזמנה"}},
  full:{en:"Paid in full",he:"הסכום מלא"}, short:{en:"{0} missing",he:"חסר {0}"}, over:{en:"{0} extra",he:"עודף {0}"},
  dupHere:{en:"Check {0} is already on this delivery.",he:"שיק {0} כבר רשום במסירה הזו."},
  dupOther:{en:"Check {0} was already taken today at {1}.",he:"שיק {0} כבר נלקח היום אצל {1}."},
  remove:{en:"Remove",he:"הסר"}, photographed:{en:"Photographed",he:"צולם"}, savedPhoto:{en:"Saved",he:"שמור"}, ocr:{en:"Retry OCR",he:"זיהוי מחדש"}, ocrBusy:{en:"Reading…",he:"קורא…"},
  ocrFail:{en:"Couldn't read the cheque. Fill in the details.",he:"לא הצלחנו לקרוא את השיק. מלאו את הפרטים."}, stillSending:{en:"Still sending this delivery. Try again in a moment.",he:"המסירה עדיין נשלחת. נסו שוב בעוד רגע."},
- savedSig:{en:"Saved signature. Sign below only to replace it.",he:"חתימה שמורה. חתמו למטה רק כדי להחליף אותה."}, photoOf:{en:"Photograph the {0}",he:"צלם {0}"},
+ photoOf:{en:"Photograph the {0}",he:"צלם {0}"},
  fCheckNum:{en:"Check no.",he:"מס' שיק"}, fBank:{en:"Bank",he:"בנק"}, fBranch:{en:"Branch",he:"סניף"}, fAccount:{en:"Account",he:"חשבון"}, fDrawer:{en:"Account holder (optional)",he:"בעל החשבון (לא חובה)"}, fDrawerId:{en:"ID / company no. (optional)",he:"ת.ז / ח.פ (לא חובה)"},
  dueDate:{en:"Due date",he:"תאריך פירעון"},
  undo:{en:"My mistake, reopen (up to 10 minutes after closing)",he:"טעיתי, לפתוח מחדש (עד 10 דקות מהסגירה)"},
  stDone:{en:"Delivered",he:"נמסר"}, stFailed:{en:"Not delivered",he:"לא נמסר"}, stPartial:{en:"Partly delivered",he:"נמסר חלקית"},
  doneAt:{en:"Delivered at {0}",he:"נמסר ב-{0}"}, doneOld:{en:"Marked done in the main system",he:"סומן כבוצע במערכת הראשית"},
- tDelivery:{en:"Package",he:"חבילה"}, tReceipt:{en:"Receipt",he:"קבלה"}, tSignature:{en:"Signature",he:"חתימה"}, tReturns:{en:"Returns ({0})",he:"חזרות ({0})"},
- signedBy:{en:"Received by",he:"קיבל"}, payment:{en:"Payment",he:"תשלום"}, ofTotal:{en:"of {0}",he:"מתוך {0}"},
+ tDelivery:{en:"Package",he:"חבילה"}, tReturns:{en:"Returns ({0})",he:"חזרות ({0})"},
+ payment:{en:"Payment",he:"תשלום"}, ofTotal:{en:"of {0}",he:"מתוך {0}"},
  noLink:{en:"Open the link you got on WhatsApp.",he:"פתח את הקישור שקיבלת בוואטסאפ."},
  notFound:{en:"This link has no deliveries.",he:"אין מסירות בקישור הזה."}, notFoundSub:{en:"Check with the office that it's today's link.",he:"כדאי לבדוק עם המשרד שזה הקישור של היום."},
  loadFail:{en:"Couldn't load the deliveries.",he:"לא הצלחנו לטעון את המסירות."}, retry:{en:"Try again",he:"נסה שוב"},
  offlineCached:{en:"No signal: showing the list from the last time it loaded.",he:"אין קליטה: מוצגת הרשימה מהפעם האחרונה."},
  pickPerson:{en:"Who is driving?",he:"מי הנהג?"},
+ noPay:{en:"No payment",he:"ללא תשלום"}, noPaySub:{en:"Nothing is collected here (for example, approved by the office)",he:"לא גובים כלום בנקודה הזו (למשל באישור המשרד)"},
+ whoApproved:{en:"Who approved it?",he:"מי אישר?"}, approverName:{en:"Name of who approved",he:"שם מי שאישר"}, approverNeeded:{en:"Write who approved it to continue.",he:"כדי להמשיך, כתוב מי אישר."},
+ noPayBy:{en:"No payment · approved by {0}",he:"ללא תשלום · אישר/ה: {0}"},
+ noPayN:{en:"No payment",he:"ללא תשלום"},
  sending:{en:"Saving…",he:"שומר…"},
  comment:{en:"Note",he:"הערה"}, firstOrder:{en:"First order",he:"הזמנה ראשונה"},
  call:{en:"Call",he:"חייג"}, needsSignal:{en:"Needs signal. Try again in a moment.",he:"צריך קליטה. נסה שוב עוד רגע."},
@@ -190,6 +193,7 @@ async function load(){
 
 /* ---------- master link: pick the driver ---------- */
 function renderPeople(people){
+  if(people.length===1){location.replace("/d/"+people[0].guid);return}
   phone.innerHTML=`<div class="ph-head"><div class="ph-top"><div class="t">${t("pickPerson")}</div>${langs()}</div></div><div class="ph-body people">${people.map(p=>`<a class="btn quiet" style="text-decoration:none;text-align:center" href="/d/${esc(p.guid)}">${esc(p.person)} · ${p.count}</a>`).join("")}</div>`;bindLangs()}
 
 /* ---------- header bits ---------- */
@@ -208,6 +212,7 @@ function tally(){
     checkList:lines.filter(l=>l.type==="check").map(l=>({cust:l.cust,num:l.checkNum||""})),
     cashList:dl.map(x=>({cust:x.d.company,amt:(x.r.payments||[]).filter(l=>l.type==="cash").reduce((a,l)=>a+(+l.amount||0),0)})).filter(x=>x.amt>0),
     returns:[...failed.map(x=>({cust:x.d.company,n:x.d.boxes})),...partial.map(x=>({cust:x.d.company,n:x.d.boxes-x.r.boxes_delivered}))],
+    noPay:done.filter(x=>x.r.status==="delivered"&&noPayOf(x.d.id)).map(x=>({cust:x.d.company,by:noPayOf(x.d.id)})),
     cash,checks:lines.filter(l=>l.type==="check").length,credit:lines.filter(l=>l.type==="credit").length,
     delivered:dl.length+L.tasks.filter(d=>d.completed&&!resultOf(d.id)).length,partial:partial.length,failed:failed.length,
     open:L.tasks.filter(d=>!isDone(d)).length,queued:Object.keys(outbox).length,
@@ -238,7 +243,7 @@ function renderList(){
   const list=phone.querySelector("#list");
   order.forEach((id,i)=>{const d=byId(id);const r=resultOf(id);const done=isDone(d);const fail=r&&r.status==="not_delivered";
     const el=document.createElement("div");el.className="stop"+(done?(fail?" fail":" done"):"");el.dataset.id=id;el.tabIndex=0;el.setAttribute("role","button");
-    const note=r&&r.failed?`<span class="q-wait" style="color:var(--bad)">${t("sendFailed",esc(r.failed))}</span>`:r&&r.queued?`<span class="q-wait">${t("queued")}</span>`:"";
+    const npb=done&&!fail&&noPayOf(id);const note=npb?`<span class="q-wait" style="color:var(--signal)">${t("noPayBy",esc(npb))}</span>`:r&&r.failed?`<span class="q-wait" style="color:var(--bad)">${t("sendFailed",esc(r.failed))}</span>`:r&&r.queued?`<span class="q-wait">${t("queued")}</span>`:"";
     el.innerHTML=`<span class="h" aria-label="drag">⋮⋮</span><span class="n">${done?(fail?"✕":"✓"):i+1}</span><span class="c"><b>${esc(d.company)}${d.firstOrder?` <span class="tag new">${t("firstOrder")}</span>`:""}</b><span>${esc([d.address,d.city].filter(Boolean).join(", "))} · ${boxes(d.boxes)}</span>${note}</span><span class="amt">${d.due?fmt(d.due):"—"}<small>${esc(d.terms)}</small></span>`;
     el.addEventListener("click",e=>{if(e.target.classList.contains("h"))return;if(r&&r.failed){flush(true);return}openStop(id)});
     el.addEventListener("keydown",e=>{if(e.key==="Enter")openStop(id)});
@@ -254,7 +259,7 @@ function renderSummary(){const x=tally();const all=x.open===0;
     <div class="step"><div class="step-h">${t("envCash")}</div><p>${t("writeOn")}</p><p class="big">${t("cashLine",fmt(x.cash))}</p><p class="sub">${t("cashNote")}</p>
       ${x.cashList.length?`<ul>${x.cashList.map(c=>`<li>${esc(c.cust)}: ${fmt(c.amt)}</li>`).join("")}</ul>`:`<p class="sub">${t("noCash")}</p>`}</div>
     <div class="step"><div class="step-h">${t("returnsH")}</div>${x.returns.length?`<ul>${x.returns.map(r=>`<li>${esc(r.cust)}: ${boxes(r.n)}</li>`).join("")}</ul><p class="sub">${t("returnsNote")}</p>`:`<p class="sub">${t("noReturns")}</p>`}</div>
-    <dl class="info"><dt>${t("toDeposit")}</dt><dd class="amt" style="text-align:start">${fmt(x.cash)}</dd><dt>${t("checks")}</dt><dd>${x.checks}</dd><dt>${t("credit")}</dt><dd>${t("creditN",x.credit)}</dd>
+    <dl class="info"><dt>${t("toDeposit")}</dt><dd class="amt" style="text-align:start">${fmt(x.cash)}</dd><dt>${t("checks")}</dt><dd>${x.checks}</dd><dt>${t("credit")}</dt><dd>${t("creditN",x.credit)}</dd>${x.noPay.length?`<dt>${t("noPayN")}</dt><dd>${x.noPay.map(n=>`${esc(n.cust)} (${esc(n.by)})`).join("<br>")}</dd>`:""}
       <dt>${t("delivered")}</dt><dd>${x.partial?t("deliveredOf",x.delivered,x.partial):x.delivered}</dd><dt>${t("notDelivered")}</dt><dd>${x.failed}</dd><dt>${t("boxesBack")}</dt><dd>${x.boxesBack}</dd></dl>
     ${all?"":`<p class="sub">${t("stillOpen",x.open)}</p>`}${all&&x.queued?`<p class="sub">${t("waitSend",x.queued)}</p>`:""}
     <p class="err" id="close-err" hidden></p>
@@ -265,29 +270,38 @@ function renderSummary(){const x=tally();const all=x.open===0;
 }
 
 /* ---------- one delivery: the wizard ---------- */
-const DRAFT=d=>({step:0,boxes:d.boxes,failOpen:false,photos:[],receipt:[],sig:null,signer:"",lines:[],rmaPhotos:[],rmaNote:"",diffReason:null,saved:{}});
+const DRAFT=d=>({step:0,boxes:d.boxes,failOpen:false,noPay:false,approver:"",photos:[],lines:[],rmaPhotos:[],rmaNote:"",diffReason:null,saved:{}});
 // A delivery the main system already has data for (reopened, maybe on another phone): its steps start filled in.
 // Photos stay in the main system (saved: links to show them); a new photo replaces the saved one.
 function fromSaved(d){const s=(L.saved||{})[d.id];if(!s||s.status!=="delivered")return null;
-  return {...DRAFT(d),boxes:s.boxes_delivered??d.boxes,signer:s.receiver_name||"",diffReason:s.diff_reason||null,rmaNote:s.rma_note||"",
-    saved:{signature:s.urls.signature,photos:s.urls.package,receipt:s.urls.receipt,rmaPhotos:s.urls.rma},
+  const np=noPayName(s.diff_reason);
+  return {...DRAFT(d),boxes:s.boxes_delivered??d.boxes,noPay:!!np,approver:np||"",diffReason:np?null:s.diff_reason||null,rmaNote:s.rma_note||"",
+    saved:{photos:s.urls.package,rmaPhotos:s.urls.rma},
     lines:s.payments.map(p=>({id:p.id,type:p.type,amount:p.amount,photo:null,savedPhoto:p.photo_url,checkNum:p.checkNum,bank:p.bank,branch:p.branch,account:p.account,holder:p.holder,holderId:p.holderId,dueDate:p.dueDate}))}}
 function openStop(id){open=id;const d=byId(id);
   if(isDone(d)){renderDone(d);return}
   draft=drafts[id]=drafts[id]||fromSaved(d)||DRAFT(d);draft.saved=draft.saved||{};renderStop()}
 let saveT=null;
 function saveDraft(){clearTimeout(saveT);const id=open,d=draft;saveT=setTimeout(()=>kv.put("drafts",id,d).catch(()=>{}),300)}
-// The payment step always comes after the signature, also when nothing is owed (a payment can still be collected)
-function wizSteps(d){return ["box","pay","rma"]}
+// The payment step always comes after the delivery step, also when nothing is owed (a payment can still be collected);
+// "No payment" (approved, with the name of who approved) skips it
+function wizSteps(d){return draft&&draft.noPay?["box","rma"]:["box","pay","rma"]}
+const approverOf=dr=>(dr.approver||"").trim();
+const sentReason=dr=>dr.noPay?NOPAY+approverOf(dr):dr.diffReason;
+// "No payment" is saved in the main system as the delivery's difference reason, "No payment, approved by: <name>",
+// so the office sees it with the delivery and the app can show it again (also on another phone).
+const NOPAY="No payment, approved by: ";
+const noPayName=reason=>typeof reason==="string"&&reason.startsWith(NOPAY)?reason.slice(NOPAY.length):null;
+const noPayOf=id=>{const r=resultOf(id);return r?noPayName(r.diff_reason):null};
 const paidSum=ls=>ls.reduce((a,l)=>a+(+l.amount||0),0);
 const lineOk=l=>+l.amount>0&&(l.type==="credit"||!!(l.photo||l.savedPhoto))&&(l.type!=="check"||(l.checkNum&&l.bank&&l.branch&&l.account&&l.dueDate));
 // Nothing owed: no payment is needed. Otherwise every line complete, and the total equal to what's owed or a reason given.
-function payValid(d){if(!draft.lines.length)return d.due===0;if(!draft.lines.every(lineOk))return false;return paidSum(draft.lines)===d.due||!!draft.diffReason}
-function stepOk(d,k){if(k==="box")return draft.boxes>0&&!!(draft.photos.length||draft.saved.photos)&&!!(draft.sig||draft.saved.signature)&&draft.signer.trim().length>0;if(k==="pay")return payValid(d);return true}
+function payValid(d){if(!draft.lines.length)return d.due===0;if(!draft.lines.every(lineOk))return false;return paidSum(draft.lines)>=d.due||!!draft.diffReason}
+function stepOk(d,k){if(k==="box")return draft.boxes>0&&!!(draft.photos.length||draft.saved.photos)&&(!draft.noPay||!!approverOf(draft));if(k==="pay")return payValid(d);return true}
 function remText(d){const r=d.due-paidSum(draft.lines);return r===0?t("full"):r>0?t("short",fmt(r)):t("over",fmt(-r))}
 function boxWarn(d){if(draft.boxes===0)return t("box0");if(draft.boxes<d.boxes)return t("boxShort",d.boxes-draft.boxes);if(draft.boxes>d.boxes)return t("boxExtra",draft.boxes-d.boxes);return ""}
-function diffBox(d){const r=d.due-paidSum(draft.lines);if(!draft.lines.length||r===0)return "";
-  return `<div class="q" style="font-size:1rem">${r>0?t("paysLess"):t("paysMore")}</div><div class="row">${Object.entries(t("diffs")).map(([k,lab])=>`<button class="chip" data-diff="${k}" aria-pressed="${draft.diffReason===k}">${lab}</button>`).join("")}</div>`}
+function diffBox(d){const r=d.due-paidSum(draft.lines);if(!draft.lines.length||r<=0)return "";
+  return `<div class="q" style="font-size:1rem">${t("paysLess")}</div><div class="row">${Object.entries(t("diffs")).map(([k,lab])=>`<button class="chip" data-diff="${k}" aria-pressed="${draft.diffReason===k}">${lab}</button>`).join("")}</div>`}
 function lineWarns(d,l,i){const w=[];if(l.type==="check"&&l.checkNum){
   if(draft.lines.some((o,j)=>j!==i&&o.type==="check"&&o.checkNum===l.checkNum&&o.account===l.account))w.push(t("dupHere",esc(l.checkNum)));
   const other=L.tasks.find(x=>x.id!==d.id&&(resultOf(x.id)?.payments||[]).some(o=>o.type==="check"&&o.checkNum===l.checkNum));
@@ -324,9 +338,8 @@ function renderStop(){const d=byId(open);const steps=wizSteps(d);if(draft.step>=
   if(k==="box")body=`<div class="q">${t("howManyBoxes")}</div>
     <div class="counter"><button class="cbtn" id="bx-minus" aria-label="${t("less")}">−</button><b id="bx-val">${draft.boxes}</b><button class="cbtn" id="bx-plus" aria-label="${t("more")}">+</button></div>
     <p class="warn" id="w-box">${boxWarn(d)}</p>${photoBtn("f-photo",t("photoDelivery"),"photos")}
-    <div class="q" style="font-size:1rem">${t("receiptQ")}</div>${photoBtn("f-receipt",t("photoReceipt"),"receipt")}
-    <div class="q" style="font-size:1.1rem">${t("custSign")}</div>${!draft.sig&&draft.saved.signature?`<div class="pl-ph"><img src="${esc(draft.saved.signature)}" alt="" style="background:#fff;object-fit:contain"><span class="sub">${t("savedSig")}</span></div>`:""}<canvas class="sig" id="sig"></canvas>
-    <div class="row" style="justify-content:space-between;align-items:end"><label class="fld" style="flex:1" for="signer">${t("signer")}<input type="text" id="signer" autocomplete="off" value="${esc(draft.signer)}"></label><button class="small" id="clr">${t("clearSig")}</button></div>
+    ${d.due>0?`<label class="rule ${draft.noPay?"ok":""}" for="nopay"><input type="checkbox" id="nopay" ${draft.noPay?"checked":""}><span><b>${t("noPay")}</b><br><span class="sub">${t("noPaySub")}</span></span></label>
+    ${draft.noPay?`<label class="fld" for="appr">${t("whoApproved")}<input type="text" id="appr" autocomplete="off" placeholder="${t("approverName")}" value="${esc(draft.approver)}"></label><p class="warn" id="w-appr">${approverOf(draft)?"":t("approverNeeded")}</p>`:""}`:""}
     <button class="small" id="fail" style="align-self:center">${t("notReceived")}</button>
     ${draft.failOpen?`<div class="row" style="justify-content:center">${Object.entries(t("reasons")).map(([key,lab])=>`<button class="chip" data-reason="${key}">${lab}</button>`).join("")}</div>`:""}`;
   if(k==="pay"){const paid=paidSum(draft.lines),rem=d.due-paid;
@@ -356,7 +369,8 @@ function renderStop(){const d=byId(open);const steps=wizSteps(d);if(draft.step>=
   if(k==="box"){$("#bx-minus").onclick=()=>{draft.boxes=Math.max(0,draft.boxes-1);saveDraft();keepScroll(renderStop)};$("#bx-plus").onclick=()=>{draft.boxes++;saveDraft();keepScroll(renderStop)};
     $("#fail").onclick=()=>{draft.failOpen=!draft.failOpen;keepScroll(renderStop)};
     phone.querySelectorAll("[data-reason]").forEach(b=>b.onclick=()=>finishFailed(d,b.dataset.reason));
-    initSig();const sg=$("#signer");sg.oninput=()=>{draft.signer=sg.value;saveDraft();refreshNext()}}
+    const np=$("#nopay");if(np)np.onchange=()=>{draft.noPay=np.checked;if(!np.checked)draft.approver="";else draft.lines=[];saveDraft();keepScroll(renderStop);const a=$("#appr");if(a)a.focus()};
+    const ao=$("#appr");if(ao)ao.oninput=()=>{draft.approver=ao.value;saveDraft();$("#w-appr").textContent=approverOf(draft)?"":t("approverNeeded");refreshNext()}}
   if(k==="pay"){
     phone.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const rem=Math.max(0,d.due-paidSum(draft.lines));draft.lines.push({type:b.dataset.add,amount:rem,photo:null});saveDraft();renderStop()});
     phone.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{draft.lines.splice(+b.dataset.del,1);saveDraft();renderStop()});
@@ -379,16 +393,9 @@ function keepScroll(fn){const y=window.scrollY,a=document.activeElement,sel=a&&a
   let pos=null;try{pos=a.selectionStart}catch(e){}
   fn();window.scrollTo(0,y);
   const n=sel&&phone.querySelector(sel);if(n&&n!==a){n.focus({preventScroll:true});try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(e){}}}
-function initSig(){const c=phone.querySelector("#sig");const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);x.lineWidth=2.5;x.lineCap="round";x.strokeStyle="#17211d";
-  if(draft.sig){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=draft.sig}
-  let down=false;const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...p(e))};
-  c.onpointermove=e=>{if(!down)return;x.lineTo(...p(e));x.stroke()};
-  c.onpointerup=()=>{if(!down)return;down=false;draft.sig=c.toDataURL("image/png");saveDraft();refreshNext()};
-  phone.querySelector("#clr").onclick=()=>{x.clearRect(0,0,c.width,c.height);draft.sig=null;saveDraft();refreshNext()}}
 
 // Every photo is made to fit a 1600x1600 square (made smaller if larger, never larger) and saved as JPEG at 80%,
-// on the phone, so it sends quickly on a weak signal. The signature is not changed: it is sent as drawn, as PNG.
+// on the phone, so it sends quickly on a weak signal.
 const IMG_MAX=1600,IMG_QUALITY=.8;
 function drawFit(im){const s=Math.min(1,IMG_MAX/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);   // JPEG has no transparency: white, not black
@@ -404,7 +411,7 @@ function fitImage(src){if(typeof src!=="string"||!src.startsWith("data:image/"))
     im.onerror=()=>ok(src);im.src=src})}
 
 /* ---------- finishing: into the outbox first, then sent ---------- */
-function summaryOf(dr,status,reason){return {status,reason:reason||null,finished_at:new Date().toISOString(),receiver_name:dr.signer,boxes_delivered:status==="delivered"?dr.boxes:0,
+function summaryOf(dr,status,reason){return {status,reason:reason||null,diff_reason:status==="delivered"?sentReason(dr):null,finished_at:new Date().toISOString(),boxes_delivered:status==="delivered"?dr.boxes:0,
   amount_paid:paidSum(dr.lines),payments:status==="delivered"?dr.lines.map(l=>({type:l.type,amount:+l.amount||0,checkNum:l.checkNum||""})):[]}}
 async function enqueue(d,job){outbox[d.id]=job;await kv.put("outbox",d.id,job);delete drafts[d.id];await kv.del("drafts",d.id);open=null;renderList();toast(navigator.onLine?t("sending"):t("savedOffline"),!navigator.onLine);flush()}
 function finish(d){enqueue(d,{id:d.id,status:"delivered",draft:JSON.parse(JSON.stringify(draft)),summary:summaryOf(draft,"delivered"),up:{}})}
@@ -418,13 +425,13 @@ async function flush(force){
   flushing=true;let changed=false;
   for(const id of Object.keys(outbox)){const job=outbox[id];sendingId=job.id;
     try{
-      // All photos go inside the finish call: signature, package, receipt, returns, and each check / cash photo.
+      // All photos go inside the finish call: package, returns, and each check / cash photo.
       // A photo that wasn't taken again (a reopened delivery) is not sent; the main system keeps the saved one.
       const dr=job.draft;let result;
       if(job.status==="delivered"){
         const fit1=async a=>(await Promise.all(a.slice(0,1).map(p=>fitImage(p)))).filter(Boolean);
         const payments=await Promise.all(dr.lines.map(async({savedPhoto,...l})=>({...l,photo:await fitImage(l.photo)})));
-        result={status:"delivered",boxes:dr.boxes,receiver:dr.signer,signature:dr.sig,packages:await fit1(dr.photos),receipts:await fit1(dr.receipt),rma:await fit1(dr.rmaPhotos),payments,diffReason:dr.diffReason,rmaNote:dr.rmaNote};
+        result={status:"delivered",boxes:dr.boxes,packages:await fit1(dr.photos),rma:await fit1(dr.rmaPhotos),payments,diffReason:sentReason(dr),rmaNote:dr.rmaNote};
       }else result={status:"not_delivered",reason:job.reason};
       const j=await api("/api/finish",{guid,id:job.id,result});
       L.results[job.id]={...job.summary,finished_at:j.finished_at};
@@ -452,14 +459,14 @@ async function renderDone(d){open=d.id;const r=resultOf(d.id);
   phone.querySelector("#back").onclick=()=>{open=null;renderList()};
   if(canUndo)phone.querySelector("#undo").onclick=()=>undo(d);
   const det=phone.querySelector("#detail");
-  if(r&&r.queued){det.innerHTML=detailHTML(d,{...r,package_urls:outbox[d.id].draft.photos,receipt_urls:outbox[d.id].draft.receipt,signature_url:outbox[d.id].draft.sig,rma_urls:outbox[d.id].draft.rmaPhotos,rma_note:outbox[d.id].draft.rmaNote,payments:outbox[d.id].draft.lines.map(l=>({...l,photo_url:l.photo}))})}
+  if(r&&r.queued){det.innerHTML=detailHTML(d,{...r,package_urls:outbox[d.id].draft.photos,rma_urls:outbox[d.id].draft.rmaPhotos,rma_note:outbox[d.id].draft.rmaNote,payments:outbox[d.id].draft.lines.map(l=>({...l,photo_url:l.photo}))})}
   else if(r){try{const full=await api(`/api/result?guid=${guid}&id=${d.id}`);if(open===d.id)det.innerHTML=detailHTML(d,full)}catch(e){det.innerHTML=detailHTML(d,r)}}
 }
 function detailHTML(d,r){if(r.status!=="delivered")return "";
   const tile=(src,l,bg)=>src?`<a class="tile" href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="" style="${bg||""}"><span>${l}</span></a>`:"";
   const ls=r.payments||[];
-  return `<div class="tiles" style="margin:10px 0">${tile((r.package_urls||[])[0],t("tDelivery"))}${tile((r.receipt_urls||[])[0],t("tReceipt"))}${tile(r.signature_url,t("tSignature"),"background:#fff;object-fit:contain")}${ls.filter(l=>l.photo_url).map(l=>tile(l.photo_url,payLabel(l.type))).join("")}${(r.rma_urls||[]).length?tile(r.rma_urls[0],t("tReturns",r.rma_urls.length)):""}</div>
-  <dl class="info"><dt>${t("signedBy")}</dt><dd>${esc(r.receiver_name)}</dd>${ls.length?`<dt>${t("payment")}</dt><dd><b>${fmt(paidSum(ls))}</b>${paidSum(ls)!==d.due?` <span style="color:var(--signal)">(${t("ofTotal",fmt(d.due))})</span>`:""}</dd>`:""}
+  return `<div class="tiles" style="margin:10px 0">${tile((r.package_urls||[])[0],t("tDelivery"))}${ls.filter(l=>l.photo_url).map(l=>tile(l.photo_url,payLabel(l.type))).join("")}${(r.rma_urls||[]).length?tile(r.rma_urls[0],t("tReturns",r.rma_urls.length)):""}</div>
+  <dl class="info">${noPayOf(d.id)?`<dt>${t("payment")}</dt><dd><b>${t("noPayBy",esc(noPayOf(d.id)))}</b></dd>`:""}${ls.length?`<dt>${t("payment")}</dt><dd><b>${fmt(paidSum(ls))}</b>${paidSum(ls)!==d.due?` <span style="color:var(--signal)">(${t("ofTotal",fmt(d.due))})</span>`:""}</dd>`:""}
   ${ls.map(l=>`<dt>${payLabel(l.type)}</dt><dd>${l.type==="check"?`<span class="ltr">${esc(l.checkNum)} · ${esc(l.bank)}/${esc(l.branch)}/${esc(l.account)}</span> · ${esc(l.dueDate||"")} · `:""}${fmt(l.amount)}</dd>`).join("")}
   ${r.rma_note?`<dt>${t("stepRma")}</dt><dd>${esc(r.rma_note)}</dd>`:""}</dl>`}
 async function undo(d){
