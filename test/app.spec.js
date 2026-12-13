@@ -42,8 +42,6 @@ async function step1(page, n, name) {
   await expect(page.locator('#next')).toBeDisabled();
   await page.setInputFiles('#f-photo', PHOTO);
   await expect(page.locator('.thumbs img')).toHaveCount(1);
-  await sign(page);
-  await page.fill('#signer', name);
   await expect(page.locator('#next')).toBeEnabled();
   await page.click('#next');
 }
@@ -75,8 +73,8 @@ test('driver: rules gate, delivery with a check, saved in the main system with p
   await expect(page.locator('.stop.done')).toHaveCount(1);
   await sent(page);
   const m = await main(request, guid), d = m.deliveries[0];
-  expect(d).toMatchObject({ Completed: true, Confirmed: true, RecipientName: 'Danny', AmountPaid: 1250, BoxDelivered: 2, ReturnComment: 'one unit back', FailedDelivery: false });
-  expect(d.RecipientSignatureFile).toBeTruthy();
+  expect(d).toMatchObject({ Completed: true, Confirmed: true, RecipientName: '', AmountPaid: 1250, BoxDelivered: 2, ReturnComment: 'one unit back', FailedDelivery: false });
+  expect(d.RecipientSignatureFile).toBeTruthy();   // the "no signature" placeholder
   expect(d.DeliveryPackagePhoto).toBeTruthy();
   expect(d.ReturnPhoto).toBeTruthy();
   expect(m.payments).toHaveLength(1);
@@ -85,8 +83,8 @@ test('driver: rules gate, delivery with a check, saved in the main system with p
   // the finished stop shows what was saved, read back from the main system
   await page.reload();
   await page.click('.stop.done');
-  await expect(page.locator('.tiles img')).toHaveCount(4);   // package, signature, check, returns
-  await expect(page.locator('.info')).toContainText('Danny');
+  await expect(page.locator('.tiles img')).toHaveCount(3);   // package, check, returns (no signature, no receipt)
+  await expect(page.locator('.info')).not.toContainText('Received by');
   expect(errors).toEqual([]);
 });
 
@@ -215,7 +213,7 @@ test('driver: nothing to collect still shows the payment step, which can be skip
   await page.click('#next'); await page.click('#next');
   await expect(page.locator('.stop.done')).toHaveCount(1);
   await sent(page);
-  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: true, RecipientName: 'Avi', AmountPaid: 0 });
+  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: true, AmountPaid: 0 });
 });
 
 test('driver: not delivered, with a reason', async ({ page, request }) => {
@@ -244,7 +242,7 @@ test('driver: no signal keeps the delivery on the phone and sends it later, even
   await page.reload();
   await expect(page.locator('.stop.done')).toHaveCount(1);
   await sent(page);
-  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: true, RecipientName: 'Avi' });
+  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: true });
 });
 
 test('driver: reopen within 10 minutes brings back the draft, keeps the saved data, and stays reopened after a reload', async ({ page, request }) => {
@@ -256,9 +254,8 @@ test('driver: reopen within 10 minutes brings back the draft, keeps the saved da
   await sent(page);
   await page.click('.stop.done');
   await page.click('#undo');
-  await expect(page.locator('#signer')).toHaveValue('Avi');
   await expect(page.locator('.thumbs img')).toHaveCount(1);
-  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: false, RecipientName: 'Avi' });   // reopened, nothing deleted
+  expect(await delivery(request, guid, 2)).toMatchObject({ Completed: false });   // reopened, nothing deleted
   await page.reload();
   await expect(page.locator('.stop')).toHaveCount(4);
   await expect(page.locator('.stop.done')).toHaveCount(0);

@@ -1,16 +1,18 @@
 // POST /api/finish {guid, id, result}: a finished delivery, saved in the main system only (no Supabase).
 // Delivered: ConfirmPackage -> FinalizeDelivery -> SetCompleted(true), as the existing driver page does.
-//   FinalizeDelivery gets the signature, receiver name, package photo, receipt photo, amountPaid (= the sum of the payments),
+//   FinalizeDelivery gets the package photo (the only proof of delivery: no signature, receiver name or receipt since 13-Dec-2026),
+//   amountPaid (= the sum of the payments),
 //   each payment (check details, check / cash photo), boxes delivered, the difference reason, the returns photo and note.
 // Not delivered: FinalizeDelivery with failedDelivery and the reason -> SetCompleted(true), so the stop is done in the app.
 // Finishing again (a retry, or after "reopen") updates what the main system has: a photo not sent keeps the saved one,
-// a payment with its id updates that payment. A reopened delivery whose signature was not drawn again sends the saved one.
+// a payment with its id updates that payment.
+// "No payment" comes as the difference reason "No payment, approved by: <name>", with no payments.
 //
-// result: {status: delivered|not_delivered, reason, boxes, receiver, signature (data URL), packages[], receipts[], rma[] (data URLs,
+// result: {status: delivered|not_delivered, reason, boxes, packages[], rma[] (data URLs,
 //          the first one is used), payments[{id, type, amount, photo (data URL), checkNum, bank, branch, account, holder,
 //          holderId, dueDate}], diffReason, rmaNote}
 import { json, handle } from '../lib/http.mjs';
-import { finalizeDelivery, setCompleted, confirmPackage, savedPhotoB64 } from '../lib/abc.mjs';
+import { finalizeDelivery, setCompleted, confirmPackage } from '../lib/abc.mjs';
 import { validGuid, validId, taskOf, REASONS, PAY_TYPES } from '../lib/driver.mjs';
 
 const txt = (v, n = 200) => String(v ?? '').trim().slice(0, n);
@@ -40,11 +42,8 @@ export default handle(async req => {
     return json({ ok: true, finished_at, main: 'sent' });
   }
 
-  const name = txt(r.receiver, 80);
-  // A reopened delivery keeps its signature unless the customer signed again
-  const signature = b64(r.signature, ['png', 'jpeg']) || (saved?.status === 'delivered' ? await savedPhotoB64(saved.photos.signature) : null);
-  const pkg = first(r.packages), receipt = first(r.receipts), rma = first(r.rma);
-  if (!name || !signature || !(pkg || saved?.photos.package)) return json({ error: 'incomplete' }, 400);
+  const pkg = first(r.packages), rma = first(r.rma);
+  if (!(pkg || saved?.photos.package)) return json({ error: 'incomplete' }, 400);
 
   const savedIds = new Set((saved?.payments || []).map(p => p.id));
   const payments = (Array.isArray(r.payments) ? r.payments : []).slice(0, 20)
@@ -56,14 +55,14 @@ export default handle(async req => {
         holder: txt(p.holder, 80), holderId: txt(p.holderId, 12), dueDate: /^\d{4}-\d{2}-\d{2}$/.test(p.dueDate || '') ? p.dueDate : null } : {}),
     }));
   const amountPaid = money(payments.reduce((a, p) => a + p.amount, 0));
-  const size = signature.length + pkg.length + receipt.length + rma.length + payments.reduce((a, p) => a + p.photoB64.length, 0);
+  const size = pkg.length + rma.length + payments.reduce((a, p) => a + p.photoB64.length, 0);
   if (size > MAX_B64) return json({ error: 'too_big', message: 'Too many photos to send at once' }, 413);
   const diffReason = amountPaid !== task.due ? txt(r.diffReason, 200) || null : null;
   const boxes = Math.max(0, Math.min(999, parseInt(r.boxes, 10) || 0));
 
   for (const [step, call] of [
     ['ConfirmPackage', () => confirmPackage(id)],
-    ['FinalizeDelivery', () => finalizeDelivery({ id, name, signatureB64: signature, packageB64: pkg, receiptB64: receipt, amountPaid, boxes, diffReason,
+    ['FinalizeDelivery', () => finalizeDelivery({ id, packageB64: pkg, amountPaid, boxes, diffReason,
       payments, rmaB64: rma, rmaNote: txt(r.rmaNote, 200) })],
     ['SetCompleted', () => setCompleted(id, true)],
   ]) { const res = await call(); if (!res.ok) return mainFailed(id, step, res); }

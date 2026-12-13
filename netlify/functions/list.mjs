@@ -12,7 +12,7 @@ import { validGuid } from '../lib/driver.mjs';
 // What the list needs of a finished delivery (no photos)
 const summary = s => ({
   status: s.status, reason: s.reason, finished_at: s.finished_at, receiver_name: s.receiver_name,
-  boxes_delivered: s.boxes_delivered, amount_paid: s.amount_paid,
+  boxes_delivered: s.boxes_delivered, amount_paid: s.amount_paid, diff_reason: s.diff_reason,
   payments: s.payments.map(p => ({ type: p.type, amount: p.amount, checkNum: p.checkNum })),
 });
 // For filling the steps again: the photos as links, each payment with its PaymentID

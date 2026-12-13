@@ -42,6 +42,8 @@ function newList(person = 'Moshe', guid = crypto.randomUUID(), preChecks = [fals
   return guid;
 }
 const MAIN_GUID = newList('Main driver', 'aaaaaaaa-1111-4222-8333-bbbbbbbbbbbb');
+export const MASTER2_GUID = 'eeeeeeee-1111-4222-8333-ffffffffffff';   // a master link with two drivers
+const TWO = [newList('Dana', 'aaaaaaaa-2222-4222-8333-bbbbbbbbbbbb'), newList('Roni', 'aaaaaaaa-3333-4222-8333-bbbbbbbbbbbb')];
 
 function model(guid) {
   const l = lists.get(guid);
@@ -70,7 +72,7 @@ function finalizeDelivery(m) {
   if (sent.some(p => !['CHECK', 'CASH', 'CC'].includes(p.methodType) || !(p.amount > 0))) return { Status: 400, Message: 'Bad payment' };
   if (m.failedDelivery && !m.failedDeliveryReason) return { Status: 400, Message: 'Failed delivery needs a reason' };
   if (!m.failedDelivery) {
-    if (!m.imageData) return { Status: 400, Message: 'Signature is missing' };
+    if (!m.imageData) return { Status: 400, Message: 'Signature is missing' };   // as the main system does
     t.RecipientSignatureFile = savePhoto(`/DeliverySignatures/DeliverySignature_${m.id}.png`, m.imageData);
     t.DeliveryPackagePhoto = savePhoto(`/DeliverySignatures/DeliverySignature_PackagePicture_${m.id}.jpg`, m.deliveryPictureData) || t.DeliveryPackagePhoto;
     t.ReceiptPhoto = savePhoto(`/DeliverySignatures/DeliverySignature_ReceiptPicture_${m.id}.jpg`, m.receiptPictureData) || t.ReceiptPhoto;
@@ -117,6 +119,7 @@ async function mainSystem(req, res, url, body, raw) {
   }
   if (req.method === 'GET' && (m = /^\/DeliveryList\/GetModel\/(.+)$/.exec(p))) {
     if (m[1] === MASTER_GUID) return send({ IsMasterLink: true, PersonalModels: { 'Main driver': model(MAIN_GUID) } });
+    if (m[1] === MASTER2_GUID) return send({ IsMasterLink: true, PersonalModels: { Dana: model(TWO[0]), Roni: model(TWO[1]) } });
     if (!lists.has(m[1])) return send('Index was out of range', 500);   // what the main system does for an unknown GUID
     return send(model(m[1]));
   }
