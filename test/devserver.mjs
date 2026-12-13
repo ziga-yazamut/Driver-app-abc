@@ -72,7 +72,7 @@ function finalizeDelivery(m) {
   if (sent.some(p => !['CHECK', 'CASH', 'CC'].includes(p.methodType) || !(p.amount > 0))) return { Status: 400, Message: 'Bad payment' };
   if (m.failedDelivery && !m.failedDeliveryReason) return { Status: 400, Message: 'Failed delivery needs a reason' };
   if (!m.failedDelivery) {
-    // No signature since 13-Dec-2026: the main system's FinalizeDelivery must accept an empty imageData (it refused it before)
+    if (!m.imageData) return { Status: 400, Message: 'Signature is missing' };   // as the main system does
     t.RecipientSignatureFile = savePhoto(`/DeliverySignatures/DeliverySignature_${m.id}.png`, m.imageData);
     t.DeliveryPackagePhoto = savePhoto(`/DeliverySignatures/DeliverySignature_PackagePicture_${m.id}.jpg`, m.deliveryPictureData) || t.DeliveryPackagePhoto;
     t.ReceiptPhoto = savePhoto(`/DeliverySignatures/DeliverySignature_ReceiptPicture_${m.id}.jpg`, m.receiptPictureData) || t.ReceiptPhoto;

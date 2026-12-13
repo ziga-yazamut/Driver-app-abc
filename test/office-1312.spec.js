@@ -2,6 +2,7 @@
 // approved; no reason asked when the customer pays more; one driver on a general link goes straight in), on a phone and on a desktop, with real clicks,
 // against the fake main system in test/devserver.mjs. Checks the screen and what the main system received.
 const { test, expect, devices } = require('@playwright/test');
+const NO_SIGNATURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';   // netlify/lib/abc.mjs
 const path = require('path'), fs = require('fs'), os = require('os');
 const PHOTO = path.join(os.tmpdir(), 'abc-driver-test.jpg');
 fs.writeFileSync(PHOTO, Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64'));
@@ -66,7 +67,9 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
       const m = await main(request, guid);
       expect(m.deliveries[1]).toMatchObject({ Completed: true, AmountPaid: 0, BoxDelivered: 1, FailedDelivery: false, DifferenceReason: 'No payment, approved by: Stav' });
       expect(m.deliveries[1].DeliveryPackagePhoto).toBeTruthy();
-      expect(m.deliveries[1].RecipientSignatureFile).toBeFalsy();
+      // no signature: the main system still requires one, so it gets the fixed placeholder (a 1x1 white PNG)
+      const sig = await request.get('/main/Data/Signatures' + m.deliveries[1].RecipientSignatureFile);
+      expect((await sig.body()).toString('base64')).toBe(NO_SIGNATURE);
       expect(m.payments).toHaveLength(0);
       // after a reload, on the delivery itself and in the day summary
       await page.reload();

@@ -74,7 +74,7 @@ test('driver: rules gate, delivery with a check, saved in the main system with p
   await sent(page);
   const m = await main(request, guid), d = m.deliveries[0];
   expect(d).toMatchObject({ Completed: true, Confirmed: true, RecipientName: '', AmountPaid: 1250, BoxDelivered: 2, ReturnComment: 'one unit back', FailedDelivery: false });
-  expect(d.RecipientSignatureFile).toBeFalsy();   // no signature any more
+  expect(d.RecipientSignatureFile).toBeTruthy();   // the "no signature" placeholder
   expect(d.DeliveryPackagePhoto).toBeTruthy();
   expect(d.ReturnPhoto).toBeTruthy();
   expect(m.payments).toHaveLength(1);

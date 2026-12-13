@@ -146,12 +146,14 @@ async function post(path, body) {
 export const METHOD_TYPES = { check: 'CHECK', cash: 'CASH', credit: 'CC' };
 
 // One finished delivery. Photos are bare base64 (no "data:" prefix); a photo not sent keeps the one already saved.
-// Delivered: no signature since 13-Dec-2026 (the main system must accept an empty imageData). Failed: failedReason is required, nothing else is needed.
+// Delivered: no signature since 13-Dec-2026. The main system's FinalizeDelivery still refuses an empty imageData, so a
+// fixed placeholder is sent instead (NO_SIGNATURE: a 1x1 white PNG, saved as the signature file). Failed: failedReason is required, nothing else is needed.
 // payments: [{id (PaymentID when already saved), type: check|cash|credit, amount, checkNum, bank, branch, account, holder,
 //             holderId, dueDate, photoB64}]
+export const NO_SIGNATURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';
 export const finalizeDelivery = ({ id, name, signatureB64, packageB64, receiptB64, amountPaid, failed, failedReason, boxes, diffReason, payments, rmaB64, rmaNote }) =>
   post('/DeliveryList/FinalizeDelivery/', {
-    id, name: name || '', imageData: signatureB64 || '', deliveryPictureData: packageB64 || '', receiptPictureData: receiptB64 || '', amountPaid: amountPaid || 0,
+    id, name: name || '', imageData: failed ? '' : signatureB64 || NO_SIGNATURE, deliveryPictureData: packageB64 || '', receiptPictureData: receiptB64 || '', amountPaid: amountPaid || 0,
     noResize: true,   // the photos are already resized on the phone: the main system saves them as they are
     failedDelivery: !!failed, failedDeliveryReason: failed ? failedReason : null,
     boxDelivered: failed ? 0 : boxes ?? null, differenceReason: failed ? null : diffReason || null,
