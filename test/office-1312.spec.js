@@ -42,7 +42,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
       for (const gone of ['Customer signature', 'Receiver name', 'Receipt photo']) await expect(page.getByText(gone)).toHaveCount(0);
       await expect(page.locator('canvas')).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
       expect(errors).toEqual([]);
     });
@@ -50,7 +50,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
     test('no payment: needs who approved (typed), skips the payment step, is shown afterwards; nothing paid in the main system', async ({ page, request }) => {
       const guid = await newList(request); await start(page, guid);
       await page.getByText('Sample customer B').click();   // 890 to collect
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByText('No payment', { exact: true }).click();
       await expect(page.getByText('Write who approved it to continue.')).toBeVisible();   // says why Next waits
       await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -83,7 +83,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
     test('no payment unticked: the name is cleared and the payment step comes back', async ({ page, request }) => {
       const guid = await newList(request); await start(page, guid);
       await page.getByText('Sample customer A').click();
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByText('No payment', { exact: true }).click();
       await page.getByLabel('Who approved it?').click(); await page.keyboard.type('Stav');
       await page.getByText('No payment', { exact: true }).click();
@@ -103,10 +103,11 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       const guid = await newList(request); await start(page, guid);
       await page.getByText('Sample customer A').click();   // 1250
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByRole('button', { name: 'Next' }).click();
       await page.getByRole('button', { name: 'Cash' }).click();
       await page.locator('#lp-0').setInputFiles(PHOTO);
+      await expect(page.locator('.pl-ph img')).toHaveCount(1);   // the photo is in before typing, as a person sees it
       await page.locator('[data-f="amount"]').fill('1400');
       await expect(page.getByText('₪150 extra')).toBeVisible();
       await expect(page.getByText(/pays more/i)).toHaveCount(0);
@@ -131,7 +132,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
       const guid = await newList(request); await start(page, guid);
       await context.setOffline(true);
       await page.getByText('Sample customer D').click();
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByText('No payment', { exact: true }).click();
       await page.getByLabel('Who approved it?').click(); await page.keyboard.type('Yonatan');
       await page.getByRole('button', { name: 'Next' }).click();
@@ -148,7 +149,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
     test('reopen a no-payment delivery: the box and the name come back', async ({ page, request }) => {
       const guid = await newList(request); await start(page, guid);
       await page.getByText('Sample customer B').click();
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByText('No payment', { exact: true }).click();
       await page.getByLabel('Who approved it?').click(); await page.keyboard.type('Stav');
       await page.getByRole('button', { name: 'Next' }).click();
@@ -162,7 +163,7 @@ for (const [name, dev] of [['phone', (({ defaultBrowserType, ...d }) => d)(devic
     test('another phone sees the approval: read back from the main system', async ({ page, browser, request }) => {
       const guid = await newList(request); await start(page, guid);
       await page.getByText('Sample customer B').click();
-      await page.locator('#f-photo').setInputFiles(PHOTO);
+      await page.locator('#f-photo').setInputFiles(PHOTO); await expect(page.locator('.thumbs img')).toHaveCount(1);
       await page.getByText('No payment', { exact: true }).click();
       await page.getByLabel('Who approved it?').click(); await page.keyboard.type('Stav');
       await page.getByRole('button', { name: 'Next' }).click();
